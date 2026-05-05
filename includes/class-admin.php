@@ -109,31 +109,8 @@ class GP_Script_Manager_Admin {
 	public static function handle_save() {
 		self::verify( 'gp_script_save' );
 
-		$id = isset( $_POST['id'] ) ? (int) $_POST['id'] : 0;
-
-		$conditions = array(
-			'page_types'  => isset( $_POST['conditions']['page_types'] ) && is_array( $_POST['conditions']['page_types'] )
-				? array_map( 'sanitize_key', wp_unslash( $_POST['conditions']['page_types'] ) )
-				: array(),
-			'logged_in'   => isset( $_POST['conditions']['logged_in'] )
-				? sanitize_key( wp_unslash( $_POST['conditions']['logged_in'] ) )
-				: 'any',
-			'include_ids' => self::parse_id_list( $_POST['conditions']['include_ids'] ?? '' ),
-			'exclude_ids' => self::parse_id_list( $_POST['conditions']['exclude_ids'] ?? '' ),
-		);
-
-		// Content can be raw script/HTML — use wp_unslash and skip kses; capability gate (manage_options) protects this.
-		$data = array(
-			'name'       => isset( $_POST['name'] ) ? wp_unslash( $_POST['name'] ) : '',
-			'type'       => isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : 'inline',
-			'src'        => isset( $_POST['src'] ) ? wp_unslash( $_POST['src'] ) : '',
-			'content'    => isset( $_POST['content'] ) ? wp_unslash( $_POST['content'] ) : '',
-			'position'   => isset( $_POST['position'] ) ? sanitize_key( wp_unslash( $_POST['position'] ) ) : 'wp_footer',
-			'strategy'   => isset( $_POST['strategy'] ) ? sanitize_key( wp_unslash( $_POST['strategy'] ) ) : 'defer',
-			'conditions' => $conditions,
-			'enabled'    => ! empty( $_POST['enabled'] ),
-			'sort_order' => isset( $_POST['sort_order'] ) ? (int) $_POST['sort_order'] : 0,
-		);
+		$id   = isset( $_POST['id'] ) ? (int) $_POST['id'] : 0;
+		$data = GP_Script_Manager_Script::from_post( $_POST );
 
 		GP_Script_Manager_Repository::save( $data, $id );
 
@@ -204,19 +181,4 @@ class GP_Script_Manager_Admin {
 		}
 	}
 
-	private static function parse_id_list( $raw ) {
-		$raw = is_string( $raw ) ? wp_unslash( $raw ) : '';
-		if ( $raw === '' ) {
-			return array();
-		}
-		$parts = preg_split( '/[\s,]+/', $raw );
-		$ids   = array();
-		foreach ( $parts as $part ) {
-			$id = (int) $part;
-			if ( $id > 0 ) {
-				$ids[] = $id;
-			}
-		}
-		return array_values( array_unique( $ids ) );
-	}
 }

@@ -6,8 +6,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class GP_Script_Manager_Renderer {
 
-	/** @var array|null Cached scripts grouped by position. */
-	private static $cache = null;
+	/** @var array|null Render plan for the current request, built lazily. */
+	private static $plan = null;
 
 	public static function register() {
 		add_action( 'wp_head', array( __CLASS__, 'render_head' ), 99 );
@@ -33,36 +33,39 @@ class GP_Script_Manager_Renderer {
 			return;
 		}
 
-		$scripts = self::scripts_for_position( $position );
-		if ( empty( $scripts ) ) {
+		$plan = self::plan();
+		if ( empty( $plan[ $position ] ) ) {
 			return;
 		}
 
-		foreach ( $scripts as $script ) {
-			if ( ! GP_Script_Manager_Conditions::should_render( $script ) ) {
-				continue;
-			}
-
+		foreach ( $plan[ $position ] as $script ) {
 			echo "\n<!-- gp-script-manager: " . esc_html( $script['name'] ) . " -->\n";
 			echo self::build_tag( $script ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — script markup is intentionally raw.
 			echo "\n";
 		}
 	}
 
-	private static function scripts_for_position( $position ) {
-		if ( self::$cache === null ) {
-			self::$cache = array(
-				'wp_head'      => array(),
-				'wp_body_open' => array(),
-				'wp_footer'    => array(),
+	private static function plan() {
+		if ( self::$plan === null ) {
+			self::$plan = GP_Script_Manager_Render_Plan::build(
+				GP_Script_Manager_Repository::enabled_scripts(),
+				self::current_context()
 			);
-			foreach ( GP_Script_Manager_Repository::all( array( 'enabled_only' => true ) ) as $script ) {
-				if ( isset( self::$cache[ $script['position'] ] ) ) {
-					self::$cache[ $script['position'] ][] = $script;
-				}
-			}
 		}
-		return self::$cache[ $position ] ?? array();
+		return self::$plan;
+	}
+
+	private static function current_context() {
+		return array(
+			'logged_in'          => is_user_logged_in(),
+			'queried_id'         => (int) get_queried_object_id(),
+			'is_front_page'      => is_front_page(),
+			'is_single'          => is_single(),
+			'is_page'            => is_page(),
+			'is_archive_or_home' => is_archive() || is_home(),
+			'is_search'          => is_search(),
+			'is_404'             => is_404(),
+		);
 	}
 
 	private static function build_tag( $script ) {
@@ -112,15 +115,8 @@ class GP_Script_Manager_Renderer {
 			return;
 		}
 
-		// Only print the loader if at least one on-interaction script exists.
-		$has_deferred = false;
-		foreach ( GP_Script_Manager_Repository::all( array( 'enabled_only' => true ) ) as $script ) {
-			if ( $script['strategy'] === 'on-interaction' ) {
-				$has_deferred = true;
-				break;
-			}
-		}
-		if ( ! $has_deferred ) {
+		$plan = self::plan();
+		if ( empty( $plan['needs_loader'] ) ) {
 			return;
 		}
 

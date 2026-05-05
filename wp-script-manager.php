@@ -19,8 +19,10 @@ define( 'GP_SCRIPT_MANAGER_URL', plugin_dir_url( __FILE__ ) );
 define( 'GP_SCRIPT_MANAGER_TABLE', 'gp_scripts' );
 
 require_once GP_SCRIPT_MANAGER_DIR . 'includes/class-installer.php';
+require_once GP_SCRIPT_MANAGER_DIR . 'includes/class-script.php';
 require_once GP_SCRIPT_MANAGER_DIR . 'includes/class-repository.php';
 require_once GP_SCRIPT_MANAGER_DIR . 'includes/class-conditions.php';
+require_once GP_SCRIPT_MANAGER_DIR . 'includes/class-render-plan.php';
 require_once GP_SCRIPT_MANAGER_DIR . 'includes/class-renderer.php';
 require_once GP_SCRIPT_MANAGER_DIR . 'includes/class-list-table.php';
 require_once GP_SCRIPT_MANAGER_DIR . 'includes/class-edit-screen.php';

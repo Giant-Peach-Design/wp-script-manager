@@ -32,7 +32,7 @@ class GP_Script_Manager_List_Table extends WP_List_Table {
 
 	public function prepare_items() {
 		$this->_column_headers = array( $this->get_columns(), array(), array() );
-		$this->items           = GP_Script_Manager_Repository::all();
+		$this->items           = GP_Script_Manager_Repository::all_scripts();
 	}
 
 	public function no_items() {
@@ -42,24 +42,11 @@ class GP_Script_Manager_List_Table extends WP_List_Table {
 	public function column_default( $item, $column_name ) {
 		switch ( $column_name ) {
 			case 'type':
-				return esc_html( $this->label_for( $item['type'], array(
-					'external' => __( 'External', 'gp-script-manager' ),
-					'inline'   => __( 'Inline JS', 'gp-script-manager' ),
-					'html'     => __( 'Raw HTML', 'gp-script-manager' ),
-				) ) );
+				return esc_html( $this->label_for( $item['type'], GP_Script_Manager_Script::types() ) );
 			case 'position':
-				return esc_html( $this->label_for( $item['position'], array(
-					'wp_head'      => __( 'Head', 'gp-script-manager' ),
-					'wp_body_open' => __( 'Body open', 'gp-script-manager' ),
-					'wp_footer'    => __( 'Footer', 'gp-script-manager' ),
-				) ) );
+				return esc_html( $this->label_for( $item['position'], GP_Script_Manager_Script::positions() ) );
 			case 'strategy':
-				return esc_html( $this->label_for( $item['strategy'], array(
-					'normal'         => __( 'Normal', 'gp-script-manager' ),
-					'defer'          => __( 'Defer', 'gp-script-manager' ),
-					'async'          => __( 'Async', 'gp-script-manager' ),
-					'on-interaction' => __( 'On interaction', 'gp-script-manager' ),
-				) ) );
+				return esc_html( $this->label_for( $item['strategy'], GP_Script_Manager_Script::strategies() ) );
 			case 'enabled':
 				return $item['enabled']
 					? '<span class="gp-pill gp-pill-on">' . esc_html__( 'On', 'gp-script-manager' ) . '</span>'

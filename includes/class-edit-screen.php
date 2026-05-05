@@ -8,66 +8,20 @@ class GP_Script_Manager_Edit_Screen {
 
 	public static function render( $script ) {
 		$is_new = empty( $script );
-		$script = wp_parse_args(
-			$script ?: array(),
-			array(
-				'id'         => 0,
-				'name'       => '',
-				'type'       => 'inline',
-				'src'        => '',
-				'content'    => '',
-				'position'   => 'wp_footer',
-				'strategy'   => 'defer',
-				'conditions' => array(),
-				'enabled'    => true,
-				'sort_order' => 0,
-			)
-		);
+		$script = wp_parse_args( $script ?: array(), GP_Script_Manager_Script::defaults() );
 
-		$conditions = wp_parse_args(
-			$script['conditions'],
-			array(
-				'page_types'  => array(),
-				'logged_in'   => 'any',
-				'include_ids' => array(),
-				'exclude_ids' => array(),
-			)
-		);
+		$conditions = wp_parse_args( $script['conditions'], GP_Script_Manager_Script::default_conditions() );
 
 		$back_url = add_query_arg(
 			array( 'page' => GP_Script_Manager_Admin::MENU_SLUG ),
 			admin_url( 'admin.php' )
 		);
 
-		$types = array(
-			'external' => __( 'External (script with src URL)', 'gp-script-manager' ),
-			'inline'   => __( 'Inline JS', 'gp-script-manager' ),
-			'html'     => __( 'Raw HTML (e.g. GTM noscript, pixel)', 'gp-script-manager' ),
-		);
-		$positions = array(
-			'wp_head'      => __( '<head>', 'gp-script-manager' ),
-			'wp_body_open' => __( 'After <body> open', 'gp-script-manager' ),
-			'wp_footer'    => __( 'Before </body>', 'gp-script-manager' ),
-		);
-		$strategies = array(
-			'normal'         => __( 'Normal (blocking)', 'gp-script-manager' ),
-			'defer'          => __( 'Defer', 'gp-script-manager' ),
-			'async'          => __( 'Async', 'gp-script-manager' ),
-			'on-interaction' => __( 'On first user interaction (best for performance)', 'gp-script-manager' ),
-		);
-		$page_types = array(
-			'front'   => __( 'Front page', 'gp-script-manager' ),
-			'single'  => __( 'Single posts', 'gp-script-manager' ),
-			'page'    => __( 'Pages', 'gp-script-manager' ),
-			'archive' => __( 'Archives & blog index', 'gp-script-manager' ),
-			'search'  => __( 'Search results', 'gp-script-manager' ),
-			'404'     => __( '404', 'gp-script-manager' ),
-		);
-		$logged_in_options = array(
-			'any' => __( 'Any visitor', 'gp-script-manager' ),
-			'in'  => __( 'Logged-in users only', 'gp-script-manager' ),
-			'out' => __( 'Logged-out users only', 'gp-script-manager' ),
-		);
+		$types             = GP_Script_Manager_Script::type_options();
+		$positions         = GP_Script_Manager_Script::position_options();
+		$strategies        = GP_Script_Manager_Script::strategy_options();
+		$page_types        = GP_Script_Manager_Script::page_types();
+		$logged_in_options = GP_Script_Manager_Script::logged_in_options();
 
 		?>
 		<div class="wrap gp-script-edit">
