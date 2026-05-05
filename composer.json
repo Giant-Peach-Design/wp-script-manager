@@ -1,0 +1,18 @@
+{
+    "name": "giant-peach/wp-script-manager",
+    "description": "Manage third-party and inline scripts with performance-conscious loading strategies.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "Giant Peach"
+        }
+    ],
+    "require": {
+        "php": ">=7.4"
+    },
+    "support": {
+        "source": "https://github.com/Giant-Peach-Design/wp-script-manager",
+        "issues": "https://github.com/Giant-Peach-Design/wp-script-manager/issues"
+    }
+}
