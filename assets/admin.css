@@ -1,0 +1,17 @@
+.gp-pill {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 10px;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+.gp-pill-on  { background: #d8f5dc; color: #1a6b2a; }
+.gp-pill-off { background: #f1f1f1; color: #666; }
+
+.gp-script-edit textarea.code {
+	font-family: Menlo, Consolas, monospace;
+	font-size: 12px;
+	min-height: 200px;
+}
